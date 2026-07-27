@@ -200,7 +200,9 @@ async def stream_blog(
                 current_metrics = []
                 
                 # Checkpoint configuration for LangGraph state persistence
-                # config = {"configurable": {"thread_id": str(blog_id)}}
+                base_config = {"configurable": {"thread_id": str(blog_id)}}
+                graph = request.app.state.agent_graph
+                current_state_info = await graph.aget_state(base_config)
 
                 config = {
                     "configurable": {
@@ -233,8 +235,6 @@ async def stream_blog(
                         "resumed-execution" if current_state_info.next else "initial-run", # Recovery state
                     ]
                 }
-                graph = request.app.state.agent_graph
-                current_state_info = await graph.aget_state(config)
                 
                 if current_state_info.next:
                     # Resume execution from last checkpoint in case of network disconnection
