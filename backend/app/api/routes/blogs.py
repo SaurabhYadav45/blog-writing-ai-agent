@@ -217,7 +217,7 @@ async def stream_blog(
                         "blog_id": str(blog_id),
                         "topic": gen_db_blog.topic,
                         "depth": gen_db_blog.depth or "Standard Guide",  # e.g. "Quick Overview", "Deep Dive"
-                        "target_audience": gen_db_blog.target_audience,
+                        "target_audience": gen_db_blog.audience,
                         "tone": gen_db_blog.tone,
 
                         # --- AI Model Selections ---
