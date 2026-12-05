@@ -38,11 +38,11 @@ def generate_image_bytes(prompt: str, provider: str = IMAGE_MODEL_POLLINATIONS, 
         return _pollinations_generate(prompt, width, height)
 
 def _openai_generate(prompt: str, width: int, height: int) -> bytes:
-    """Uses OpenAI's gpt-image-1 via the official openai package."""
+    """Uses OpenAI's gpt-image-2.6-flare via the official openai package."""
     import openai
     import base64
     
-    # Map to valid DALL-E-3 / gpt-image-1 aspect ratios
+    # Map to valid DALL-E-3 / gpt-image-2.6-flare aspect ratios
     if width > height:
         openai_size = "1792x1024"
     elif width < height:
@@ -55,9 +55,8 @@ def _openai_generate(prompt: str, width: int, height: int) -> bytes:
         model=IMAGE_MODEL_OPENAI,
         prompt=prompt,
         size=openai_size,
-        quality="standard",
+        quality="medium",
         n=1,
-        response_format="b64_json"
     )
     b64_json = response.data[0].b64_json
     if not b64_json:
@@ -97,6 +96,8 @@ def _gemini_generate(prompt: str, width: int, height: int) -> bytes:
 
 def _cloudflare_generate(prompt: str, width: int, height: int) -> bytes:
     """Uses Cloudflare Workers AI."""
+    import base64
+
     account_id = settings.CLOUDFLARE_ACCOUNT_ID
     api_key = settings.CLOUDFLARE_API_KEY
     if not account_id or not api_key:
@@ -109,13 +110,19 @@ def _cloudflare_generate(prompt: str, width: int, height: int) -> bytes:
     }
     payload = {
         "prompt": prompt,
-        "width": width,
-        "height": height
     }
     
     response = requests.post(url, headers=headers, json=payload)
     response.raise_for_status()
-    
+
+    content_type = response.headers.get("content-type", "")
+    if "application/json" in content_type:
+        data = response.json()
+        b64_image = data.get("result", {}).get("image")
+        if not b64_image:
+            raise ValueError(f"Unexpected JSON response from Cloudflare: {data}")
+        return base64.b64decode(b64_image)
+
     return response.content
 
 

@@ -56,7 +56,7 @@ class BlogGenerateRequest(BaseModel):
     tone: str
     audience: str
     model_name: str
-    image_model_name: str = "@cf/stabilityai/stable-diffusion-xl-base-1.0"
+    image_model_name: str = llm_models.IMAGE_MODEL_CLOUDFLARE
     depth: str = "Standard Guide"
     reference_urls: str = ""
 

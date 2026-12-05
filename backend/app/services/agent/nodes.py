@@ -533,7 +533,7 @@ from app.services.agent.image_service import generate_image_bytes
 
 def generate_and_place_images(state: BlogState):
     """
-    Triggers gpt-image-1 image generation based on prompts, uploads the output to
+    Triggers gpt-image-2.6-flare image generation based on prompts, uploads the output to
     Cloudinary, and replaces placeholder tokens in the blog markdown body with 
     the secure HTTPS image URLs.
     """

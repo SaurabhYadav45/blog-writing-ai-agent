@@ -104,7 +104,7 @@ class RouterDecision(BaseModel):
 
 class ImageSpec(BaseModel):
     """
-    Structured output specifying how GPT Image 1 should render a blog image.
+    Structured output specifying how gpt-image-2.6-flare should render a blog image.
     """
     task_id: int = Field(..., description="The ID of the task/section where this image should be inserted.")
     filename: str = Field(..., description="Save under /images, e.g. abc_flow.png")
