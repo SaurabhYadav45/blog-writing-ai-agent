@@ -22,6 +22,7 @@ from app.api.deps import get_current_user, get_current_user_from_query
 from app.core import llm_models
 from app.core.model_registry import get_model_spec, is_allowed_for_plan, normalize_provider_id, public_catalog
 from app.services.model_selector import create_chat_model
+from app.services.plan_service import PRO_IMAGE_MODELS, PRO_PLAN_NAME
 from app.core.limiter import limiter
 
 router = APIRouter()
@@ -87,6 +88,8 @@ def generate_blog(
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     if not is_allowed_for_plan(complex_model, current_user.plan_name):
         raise HTTPException(status_code=403, detail="This AI provider is a Pro feature. Please upgrade to use it.")
+    if payload.image_model_name in PRO_IMAGE_MODELS and current_user.plan_name != PRO_PLAN_NAME:
+        raise HTTPException(status_code=403, detail="This image model is a Pro feature. Please upgrade to use it.")
     payload.model_name = provider_id        
     print(f"[DEBUG] Blog generation request validated for user {current_user.email}. Creating DB record...")
         
@@ -143,6 +146,15 @@ async def stream_blog(
     # If resuming an errored blog, we must deduct a credit since it was refunded on error
     if db_blog.status == "ERROR":
         print(f"[DEBUG] Resuming ERRORED blog {blog_id}.")
+        try:
+            provider_id = normalize_provider_id(db_blog.model_name)
+            complex_model = get_model_spec(provider_id, "complex")
+            if not is_allowed_for_plan(complex_model, current_user.plan_name):
+                raise HTTPException(status_code=403, detail="This AI provider is a Pro feature. Please upgrade to use it.")
+        except ValueError:
+            pass
+        if db_blog.image_model_name in PRO_IMAGE_MODELS and current_user.plan_name != PRO_PLAN_NAME:
+            raise HTTPException(status_code=403, detail="This image model is a Pro feature. Please upgrade to use it.")
         if current_user.credits <= 0:
             print(f"[DEBUG] User {current_user.email} attempted to resume blog but has 0 credits.")
             raise HTTPException(status_code=403, detail="Not enough credits to resume blog generation.")

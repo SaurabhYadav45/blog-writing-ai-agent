@@ -22,8 +22,11 @@ from app.services.agent import builder
 from app.core.config import settings
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-from slowapi.middleware import SlowAPIMiddleware
+from slowapi.middleware import SlowAPIMiddleware #This is middleware provided by SlowAPI
 from app.core.limiter import limiter
+
+# RateLimitExceeded = the exception raised when the limit is exceeded.
+# _rate_limit_exceeded_handler = handles that exception and generates the HTTP response.
 
 
 

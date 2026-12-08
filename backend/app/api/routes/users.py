@@ -11,6 +11,12 @@ from app.core.db import get_session
 from app.models.user import User, UserPublic, UserUpdate
 from app.models.blog import Blog
 from app.api.deps import get_current_user
+from app.services.plan_service import (
+    ALLOWED_FREE_PERSONAS,
+    FREE_PLAN_CREDITS,
+    PRO_PLAN_CREDITS,
+    PRO_PLAN_NAME,
+)
 from datetime import datetime, timedelta, timezone
 
 router = APIRouter()
@@ -35,8 +41,8 @@ def update_user_me(
     
     user_data = user_in.model_dump(exclude_unset=True)
     
-    if "brand_persona" in user_data and user_data["brand_persona"] and current_user.plan_name != "Pro":
-        if user_data["brand_persona"] not in ["Casual", "Professional", "Humorous", "Technical"]:
+    if "brand_persona" in user_data and user_data["brand_persona"] and current_user.plan_name != PRO_PLAN_NAME:
+        if user_data["brand_persona"] not in ALLOWED_FREE_PERSONAS:
             raise HTTPException(status_code=403, detail="Custom Brand Persona is a Pro feature.")
         
     for key, value in user_data.items():
@@ -139,10 +145,11 @@ def get_user_dashboard(current_user: User = Depends(get_current_user), session: 
     time_saved_hours = total_blogs_generated * 3
     avg_words = int(total_words / completed_blogs_count) if completed_blogs_count > 0 else 0
     
-    total_credits_capacity = 20 if current_user.plan_name == "Pro" else 1
+    total_credits_capacity = PRO_PLAN_CREDITS if current_user.plan_name == PRO_PLAN_NAME else FREE_PLAN_CREDITS
     
     return {
         "current_plan": current_user.plan_name,
+        "plan_expires_at": current_user.plan_expires_at,
         "remaining_credits": current_user.credits,
         "total_credits_per_account": total_credits_capacity,
         "total_blogs_generated": total_blogs_generated,

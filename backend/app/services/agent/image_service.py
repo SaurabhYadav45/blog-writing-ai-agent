@@ -106,13 +106,12 @@ def _cloudflare_generate(prompt: str, width: int, height: int) -> bytes:
     url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{IMAGE_MODEL_CLOUDFLARE}"
     headers = {
         "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json"
     }
-    payload = {
-        "prompt": prompt,
+    files = {
+        "prompt": (None, prompt),
     }
-    
-    response = requests.post(url, headers=headers, json=payload)
+
+    response = requests.post(url, headers=headers, files=files)
     response.raise_for_status()
 
     content_type = response.headers.get("content-type", "")

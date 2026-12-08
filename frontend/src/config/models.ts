@@ -40,7 +40,7 @@ export const MODEL_PRICING = {
 
 export const IMAGE_MODELS = [
   { id: "pollinations-flux", name: "Pollinations AI (Flux)", free: true },
-  { id: "@cf/black-forest-labs/flux-1-schnell", name: "Cloudflare (Flux 1 Schnell)", free: true },
+  { id: "@cf/black-forest-labs/flux-2-dev", name: "Cloudflare (Flux 2 Dev)", free: true },
   { id: "gemini-3.1-flash-image", name: "Gemini 3.1 Flash Image", free: false },
   { id: MODEL_NAMES.GPT_IMAGE, name: "OpenAI GPT Image 2.6 Flare", free: false },
 ];

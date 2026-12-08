@@ -16,6 +16,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLocation } from 'react-router-dom';
 import { getBlogById, generateBlog, getStreamUrl } from '../services/blogs';
 import { UserProfileDropdown } from '../components/UserProfileDropdown';
+import { IMAGE_MODELS } from '../config/models';
 export const Workspace = () => {
   // Currently viewed blog ID
   const [selectedBlogId, setSelectedBlogId] = useState<number | null>(null);
@@ -26,7 +27,7 @@ export const Workspace = () => {
   // Active workflow variables
   const [isGenerating, setIsGenerating] = useState(false);
   const [selectedModel, setSelectedModel] = useState<string>('GPT');
-  const [selectedImageModel, setSelectedImageModel] = useState<string>('@cf/black-forest-labs/flux-1-schnell');
+  const [selectedImageModel, setSelectedImageModel] = useState<string>('@cf/black-forest-labs/flux-2-dev');
   const [streamStatus, setStreamStatus] = useState<string>('pending');
   const [streamMessage, setStreamMessage] = useState<string>('');
   const [clearSignal, setClearSignal] = useState<number>(0);
@@ -44,8 +45,28 @@ export const Workspace = () => {
   // Navigation active tab
   const [activeTab, setActiveTab] = useState('Preview');
 
-  const { token } = useAuth();
+  const { token, user, refreshUser } = useAuth();
   const location = useLocation();
+
+  // Refresh user profile on mount so plan expiration/demotion is always reflected
+  useEffect(() => {
+    if (token) {
+      refreshUser();
+    }
+  }, [token]);
+
+  // Reset Pro-only model selections if user is not on Pro plan
+  useEffect(() => {
+    if (user && user.plan_name !== 'Pro') {
+      if (['Claude', 'Gemini'].includes(selectedModel)) {
+        setSelectedModel('GPT');
+      }
+      const selectedImgSpec = IMAGE_MODELS.find(m => m.id === selectedImageModel);
+      if (selectedImgSpec && !selectedImgSpec.free) {
+        setSelectedImageModel('@cf/black-forest-labs/flux-2-dev');
+      }
+    }
+  }, [user?.plan_name, selectedModel, selectedImageModel]);
 
   // Listen to navigation state for auto-loading specific blogs or pre-selecting tabs
   useEffect(() => {

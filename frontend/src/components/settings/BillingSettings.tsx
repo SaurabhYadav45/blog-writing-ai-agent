@@ -1,5 +1,6 @@
 import React from 'react';
 import { CreditCard, Crown, Receipt, Download, Loader2, Check } from 'lucide-react';
+import { formatDateDDMMYYYY, isPlanExpired } from '../../utils/date';
 
 interface BillingSettingsProps {
   user: any;
@@ -85,8 +86,8 @@ export const BillingSettings: React.FC<BillingSettingsProps> = ({
               <div className="mt-auto pt-4 border-t border-orange-100 flex items-center justify-between">
                 <div>
                   <p className="text-sm text-slate-600 font-medium">Remaining Credits: <span className="text-orange-600 font-bold">{user?.credits} / 20</span></p>
-                  {user?.plan_expires_at && (
-                    <p className="text-xs text-slate-500 mt-1">Expires on {new Date(user.plan_expires_at).toLocaleDateString()}</p>
+                  {user?.plan_expires_at && !isPlanExpired(user.plan_expires_at) && (
+                    <p className="text-xs text-slate-500 mt-1">Expires on {formatDateDDMMYYYY(user.plan_expires_at)}</p>
                   )}
                 </div>
               </div>

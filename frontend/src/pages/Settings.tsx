@@ -59,9 +59,10 @@ export const Settings = () => {
           setCmsLinkedinAuthorUrn(data.cms_linkedin_author_urn || '');
           if (data.brand_persona && !['Casual', 'Professional', 'Humorous', 'Technical'].includes(data.brand_persona)) {
               setPersonaType('Custom');
-          } else if (data.brand_persona) {
-              setPersonaType(data.brand_persona);
+          } else {
+              setPersonaType(data.brand_persona || 'Casual');
           }
+          await refreshUser();
         }
         
         // Fetch payment history
@@ -81,7 +82,7 @@ export const Settings = () => {
     fetchUser();
   }, [token]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!token) return;
     

@@ -18,6 +18,7 @@ from google.auth.transport import requests as google_requests
 from app.core.db import get_session
 from app.core.security import create_access_token, get_password_hash, verify_password, create_password_reset_token, verify_password_reset_token
 from app.services.email_service import send_reset_password_email, send_otp_email, send_welcome_email
+from app.services.plan_service import sync_user_plan_status
 from app.models.user import User, UserCreate, UserPublic
 from app.core.config import settings
 
@@ -159,6 +160,8 @@ def login(
     elif not user.is_verified:
         raise HTTPException(status_code=403, detail="Please verify your email to log in.")
     
+    sync_user_plan_status(user, session)
+    
     # Sign token to expire in 7 days
     access_token_expires = timedelta(minutes=60 * 24 * 7)
     return {
@@ -219,6 +222,8 @@ def google_login(
         if not user.is_active:
             raise HTTPException(status_code=400, detail="Inactive user")
             
+        sync_user_plan_status(user, session)
+        
         access_token_expires = timedelta(minutes=60 * 24 * 7)
         return {
             "access_token": create_access_token(

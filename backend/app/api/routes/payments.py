@@ -5,6 +5,7 @@ from app.models.user import User
 from app.models.payment import PaymentTransaction
 from app.api.deps import get_current_user
 from app.services.email_service import send_payment_receipt_email
+from app.services.plan_service import PRO_PLAN_CREDITS, PRO_PLAN_NAME
 from app.core.config import settings
 import razorpay
 from pydantic import BaseModel
@@ -69,8 +70,8 @@ def verify_payment(
         client.utility.verify_payment_signature(params_dict)
         
         # Payment is authentic, upgrade the user
-        current_user.plan_name = "Pro"
-        current_user.credits = 20
+        current_user.plan_name = PRO_PLAN_NAME
+        current_user.credits = PRO_PLAN_CREDITS
         
         now = datetime.now(timezone.utc)
         expires_at = current_user.plan_expires_at

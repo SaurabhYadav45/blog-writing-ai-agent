@@ -19,11 +19,12 @@ import { motion } from 'framer-motion';
 import { Navbar } from '../components/Navbar';
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid } from 'recharts';
 import { MODEL_PRICING } from '../config/models';
+import { formatDateDDMMYYYY, isPlanExpired } from '../utils/date';
 
 const COLORS = ['#f97316', '#3b82f6', '#10b981', '#8b5cf6', '#ef4444'];
 
 export const Dashboard = () => {
-  const { user, token } = useAuth();
+  const { user, token, refreshUser } = useAuth();
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [isPricingOpen, setIsPricingOpen] = useState(false);
@@ -46,6 +47,7 @@ export const Dashboard = () => {
     };
     
     if (token) {
+      refreshUser();
       fetchStats();
     }
   }, [token]);
@@ -139,9 +141,9 @@ export const Dashboard = () => {
               </div>
               <p className="text-xs font-semibold text-gray-500 tracking-wider uppercase mb-1">Current Plan</p>
               <h2 className="text-2xl font-bold text-gray-900">{stats?.current_plan || 'Free'}</h2>
-              {stats?.current_plan === 'Pro' && user?.plan_expires_at && (
+              {stats?.current_plan === 'Pro' && (stats?.plan_expires_at || user?.plan_expires_at) && !isPlanExpired(stats?.plan_expires_at ?? user?.plan_expires_at) && (
                 <p className="text-xs text-orange-600 font-medium mt-1">
-                  Expires {new Date(user.plan_expires_at).toLocaleDateString()}
+                  Expires {formatDateDDMMYYYY(stats?.plan_expires_at ?? user?.plan_expires_at)}
                 </p>
               )}
             </div>
